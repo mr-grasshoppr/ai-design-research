@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Archive — AI-Augmented Design</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #000000;
+            --surface: #0a0a0a;
+            --surface-elevated: #141414;
+            --text: #ffffff;
+            --text-secondary: #999999;
+            --text-tertiary: #666666;
+            --accent: #ffff00;
+            --accent-dim: rgba(255, 255, 0, 0.15);
+            --border: #1a1a1a;
+            --border-strong: #333333;
+        }
+
+        body {
+            font-family: 'Space Grotesk', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            height: 100%;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 40px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 4px;
+            background: var(--surface-elevated);
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .view-btn:hover {
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .view-btn.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .export-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.15s;
+            font-family: inherit;
+            margin-left: 12px;
+        }
+
+        .export-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            bottom: 0;
+            width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 32px 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+        }
+
+        .filter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 14px;
+        }
+
+        .filter-item:hover {
+            background: var(--surface-elevated);
+        }
+
+        .filter-item.active {
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        .filter-count {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-weight: 600;
+        }
+
+        .filter-item.active .filter-count {
+            color: var(--bg);
+            opacity: 0.7;
+        }
+
+        .stat-item {
+            padding: 12px 14px;
+            background: var(--surface-elevated);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-family: 'EB Garamond', serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 240px;
+            margin-top: 64px;
+            padding: 48px 32px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* List View */
+        .list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .article-list-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 24px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .article-list-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .article-list-item.read {
+            opacity: 0.5;
+        }
+
+        .article-list-item.read:hover {
+            opacity: 1;
+        }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .list-item-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .meta-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            background: var(--surface-elevated);
+            border-radius: 3px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .meta-tag.institution {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 12px;
+        }
+
+        .action-icon:hover {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .action-icon.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .list-item-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .list-item-title a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .list-item-title a:hover {
+            color: var(--accent);
+        }
+
+        .list-item-summary {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .list-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tags {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            background: var(--surface-elevated);
+            border-radius: 3px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        .read-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        /* Grid View */
+        .grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        .article-grid-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 28px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .article-grid-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(255, 255, 0, 0.1);
+        }
+
+        .article-grid-item.read {
+            opacity: 0.5;
+        }
+
+        .article-grid-item.read:hover {
+            opacity: 1;
+        }
+
+        .grid-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .grid-item-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .grid-item-title a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .grid-item-title a:hover {
+            color: var(--accent);
+        }
+
+        .grid-item-summary {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .insight-badge {
+            padding: 10px 14px;
+            background: var(--accent-dim);
+            border-left: 2px solid var(--accent);
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .grid-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Timeline View */
+        .timeline-view {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            padding-left: 60px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--border-strong);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -33px;
+            top: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--accent);
+        }
+
+        .timeline-date {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .timeline-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+
+        .timeline-card:hover {
+            border-color: var(--accent);
+            transform: translateX(8px);
+        }
+
+        .timeline-card.read {
+            opacity: 0.5;
+        }
+
+        .timeline-card.read:hover {
+            opacity: 1;
+        }
+
+        /* Notes Expansion */
+        .notes-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .notes-toggle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            transition: color 0.2s;
+        }
+
+        .notes-toggle:hover {
+            color: var(--accent);
+        }
+
+        .notes-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: inherit;
+            line-height: 1.5;
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .notes-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .notes-hint {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 100px 40px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .empty-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            opacity: 0.2;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main {
+                margin-left: 0;
+            }
+            
+            .grid-view {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const ResearchArchive = () => {
+            const articles = [
+                {
+                    id: 1,
+                    headline: "Human Creativity Still Matters in Age of AI",
+                    source: "UConn Today",
+                    date: "Jan 13, 2026",
+                    dateSort: "2026-01-13",
+                    readTime: "8 min",
+                    category: "Research",
+                    topics: ["Creativity", "Education"],
+                    experts: ["James C. Kaufman"],
+                    institution: "UConn",
+                    summary: "Research from UConn's Neag School finds that creativity and intelligence still matter when collaborating with AI. Participants who were more creative without AI also performed better when working with it.",
+                    url: "https://today.uconn.edu/2026/01/neag-school-researcher-finds-that-human-creativity-still-matters-in-an-age-of-ai/",
+                    keyInsight: "AI amplifies existing creative abilities rather than equalizing them"
+                },
+                {
+                    id: 2,
+                    headline: "AI Beats Average Humans at Creativity Test, But Geniuses Reign Supreme",
+                    source: "Study Finds",
+                    date: "Jan 21, 2026",
+                    dateSort: "2026-01-21",
+                    readTime: "6 min",
+                    category: "Research",
+                    topics: ["Creativity", "Testing"],
+                    experts: ["Karim Jerbi"],
+                    institution: "U Montreal",
+                    summary: "University of Montreal researchers tested 100,000 people against nine AI systems. GPT-4 scored higher than typical humans, but the top 10% of creative people outperformed every AI model.",
+                    url: "https://studyfinds.org/ai-average-human-creativity/",
+                    keyInsight: "Top 10% of humans still outperform all AI models on creativity"
+                },
+                {
+                    id: 3,
+                    headline: "AI-Generated Music Falls Short of Human Creativity",
+                    source: "Carnegie Mellon",
+                    date: "Jan 30, 2026",
+                    dateSort: "2026-01-30",
+                    readTime: "7 min",
+                    category: "Research",
+                    topics: ["Music", "Creativity"],
+                    experts: ["Jose Oros"],
+                    institution: "CMU",
+                    summary: "Carnegie Mellon's team found AI-assisted music was slower, used fewer notes, and was judged less creative than human compositions.",
+                    url: "https://www.cmu.edu/news/stories/archives/2026/january/as-ai-generated-music-advances-humans-still-lead-in-creativity-cmu-research-finds",
+                    keyInsight: "AI music is derivative; humans bring non-formulaic creativity"
+                },
+                {
+                    id: 4,
+                    headline: "Why AI Boosts Creativity for Some Employees But Not Others",
+                    source: "Harvard Business Review",
+                    date: "Jan 6, 2026",
+                    dateSort: "2026-01-06",
+                    readTime: "12 min",
+                    category: "Practice",
+                    topics: ["Workplace", "Creativity"],
+                    experts: ["Jackson G. Lu", "Jing Zhou"],
+                    institution: "MIT / Rice",
+                    summary: "Research from MIT, Tulane, and Rice examines how generative AI affects workplace creativity differently across employees.",
+                    url: "https://hbr.org/2026/01/why-ai-boosts-creativity-for-some-employees-but-not-others",
+                    keyInsight: "AI impact varies based on individual differences and context"
+                },
+                {
+                    id: 5,
+                    headline: "Beyond Adoption: The State of AI in Creative Work 2026",
+                    source: "Envato",
+                    date: "Nov 24, 2025",
+                    dateSort: "2025-11-24",
+                    readTime: "15 min",
+                    category: "Industry",
+                    topics: ["Survey", "Practice"],
+                    experts: [],
+                    institution: "",
+                    summary: "Survey of 1,780 creative professionals reveals Gen Z leads in daily AI use at 54%. Over half have used AI in client work without disclosure.",
+                    url: "https://elements.envato.com/learn/ai-trend-report",
+                    keyInsight: "50%+ use AI in client work without disclosure"
+                },
+                {
+                    id: 6,
+                    headline: "AI Tools Designers Should Stick With in 2026",
+                    source: "UX Planet",
+                    date: "Jan 2026",
+                    dateSort: "2026-01-15",
+                    readTime: "10 min",
+                    category: "Tools",
+                    topics: ["Design Tools", "Practice"],
+                    experts: ["Lisa Demchenko"],
+                    institution: "",
+                    summary: "FigmaMake, Framer AI, and Tempo.new bridge the gap between design and engineering.",
+                    url: "https://uxplanet.org/ai-tools-designers-should-stick-with-in-2026-49fe5131d345",
+                    keyInsight: "Design-to-code tools eliminate the handoff friction"
+                },
+                {
+                    id: 7,
+                    headline: "CMU Launches 'AI & Design' Podcast and Courses",
+                    source: "CMU HCII",
+                    date: "2026",
+                    dateSort: "2026-01-01",
+                    readTime: "5 min",
+                    category: "Education",
+                    topics: ["Pedagogy", "Design"],
+                    experts: ["Dan Saffer", "Nikolas Martelaro"],
+                    institution: "CMU",
+                    summary: "Weekly podcast exploring how AI reshapes design. 'AI Augmented Designer' course teaches integration while monitoring design quality.",
+                    url: "https://hcii.cmu.edu/news/ai-design-podcast-qa",
+                    keyInsight: "Teaching AI integration while maintaining design quality"
+                },
+                {
+                    id: 8,
+                    headline: "10 Predictions for AI Design in 2026",
+                    source: "Medium",
+                    date: "Jan 2026",
+                    dateSort: "2026-01-10",
+                    readTime: "9 min",
+                    category: "Trends",
+                    topics: ["Future", "Design"],
+                    experts: ["Maya Brennan"],
+                    institution: "",
+                    summary: "Shift away from chat-centric interfaces toward hybrid approaches with filtered, multi-modal outputs.",
+                    url: "https://medium.com/design-bootcamp/10-predictions-for-ai-design-in-2026-823da9f1db7b",
+                    keyInsight: "Move beyond chat toward hybrid, multi-modal interfaces"
+                },
+                {
+                    id: 9,
+                    headline: "Adobe's 2026 Creative Trends",
+                    source: "Adobe",
+                    date: "Dec 8, 2025",
+                    dateSort: "2025-12-08",
+                    readTime: "11 min",
+                    category: "Industry",
+                    topics: ["Trends", "Practice"],
+                    experts: ["Brenda Milis"],
+                    institution: "Adobe",
+                    summary: "Content needs growing 5x-20x. Emphasis on authentic storytelling and AI-driven immersive worlds.",
+                    url: "https://business.adobe.com/resources/creative-trends-report.html",
+                    keyInsight: "Content demand growing 5-20x; AI enables scale"
+                },
+                {
+                    id: 10,
+                    headline: "Figma's AI Report: 23% of Designers Work on AI Products",
+                    source: "Figma",
+                    date: "2025-2026",
+                    dateSort: "2026-01-01",
+                    readTime: "8 min",
+                    category: "Industry",
+                    topics: ["Survey", "Tools"],
+                    experts: [],
+                    institution: "Figma",
+                    summary: "23% of designers now work primarily on AI-powered products, up from 17%.",
+                    url: "https://www.figma.com/resource-library/ai-design-tools/",
+                    keyInsight: "23% of designers working on AI products (up from 17%)"
+                },
+                {
+                    id: 11,
+                    headline: "AI Design Trends 2026: Orchestrating Multiple Tools",
+                    source: "Visme",
+                    date: "Jan 2026",
+                    dateSort: "2026-01-15",
+                    readTime: "13 min",
+                    category: "Practice",
+                    topics: ["Workflow", "Tools"],
+                    experts: [],
+                    institution: "",
+                    summary: "Designers orchestrate specialized AI tools for ideation, generation, and refinement.",
+                    url: "https://visme.co/blog/ai-design-trends/",
+                    keyInsight: "Multi-tool orchestration > single AI platform"
+                },
+                {
+                    id: 12,
+                    headline: "15 Best AI Tools for Designers",
+                    source: "Builder.io",
+                    date: "Nov 10, 2025",
+                    dateSort: "2025-11-10",
+                    readTime: "14 min",
+                    category: "Tools",
+                    topics: ["Design Tools", "Code"],
+                    experts: [],
+                    institution: "",
+                    summary: "Text-to-design generators, design-to-code platforms. Best tools integrate with design systems.",
+                    url: "https://www.builder.io/blog/best-ai-tools-for-designers",
+                    keyInsight: "Component-aware tools respect design system constraints"
+                }
+            ];
+
+            const [viewMode, setViewMode] = useState('list');
+            const [selectedCategory, setSelectedCategory] = useState('All');
+            const [searchTerm, setSearchTerm] = useState('');
+            const [read, setRead] = useState(new Set());
+            const [bookmarked, setBookmarked] = useState(new Set());
+            const [notes, setNotes] = useState({});
+            const [expandedNotes, setExpandedNotes] = useState({});
+
+            useEffect(() => {
+                const savedRead = localStorage.getItem('archive_read');
+                const savedBookmarks = localStorage.getItem('archive_bookmarks');
+                const savedNotes = localStorage.getItem('archive_notes');
+                if (savedRead) setRead(new Set(JSON.parse(savedRead)));
+                if (savedBookmarks) setBookmarked(new Set(JSON.parse(savedBookmarks)));
+                if (savedNotes) setNotes(JSON.parse(savedNotes));
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('archive_read', JSON.stringify([...read]));
+            }, [read]);
+
+            useEffect(() => {
+                localStorage.setItem('archive_bookmarks', JSON.stringify([...bookmarked]));
+            }, [bookmarked]);
+
+            useEffect(() => {
+                localStorage.setItem('archive_notes', JSON.stringify(notes));
+            }, [notes]);
+
+            const categories = ['All', ...new Set(articles.map(a => a.category))];
+
+            const filteredArticles = useMemo(() => {
+                return articles.filter(article => {
+                    const noteText = notes[article.id] || '';
+                    const matchesSearch = searchTerm === '' ||
+                        article.headline.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        article.summary.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        noteText.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesCategory = selectedCategory === 'All' || article.category === selectedCategory;
+                    return matchesSearch && matchesCategory;
+                }).sort((a, b) => new Date(b.dateSort) - new Date(a.dateSort));
+            }, [searchTerm, selectedCategory, notes]);
+
+            const toggleRead = (id, e) => {
+                e.stopPropagation();
+                const newRead = new Set(read);
+                if (newRead.has(id)) newRead.delete(id);
+                else newRead.add(id);
+                setRead(newRead);
+            };
+
+            const toggleBookmark = (id, e) => {
+                e.stopPropagation();
+                const newBookmarks = new Set(bookmarked);
+                if (newBookmarks.has(id)) newBookmarks.delete(id);
+                else newBookmarks.add(id);
+                setBookmarked(newBookmarks);
+            };
+
+            const toggleNotes = (id, e) => {
+                e.stopPropagation();
+                setExpandedNotes({...expandedNotes, [id]: !expandedNotes[id]});
+            };
+
+            const exportToCSV = () => {
+                const headers = ['Title', 'Source', 'Author', 'Year', 'Institution', 'Read', 'Quotes', 'Tags', 'Insight 1', 'Insight 2', 'Insight 3', 'Notes', 'URL'];
+                
+                const parseNotes = (text) => {
+                    if (!text) return { quotes: '', insights: [], general: '' };
+                    const lines = text.split('\n').filter(l => l.trim());
+                    const quotes = lines.filter(l => l.includes('"') || l.startsWith('>')).join(' | ');
+                    const insights = lines.filter(l => /^[-•*]/.test(l.trim())).slice(0, 3);
+                    const general = lines.filter(l => !l.includes('"') && !l.startsWith('>') && !/^[-•*]/.test(l.trim())).join(' ');
+                    return { quotes, insights, general };
+                };
+
+                const rows = articles.map(a => {
+                    const parsed = parseNotes(notes[a.id]);
+                    const year = a.date.includes('2026') ? '2026' : a.date.includes('2025') ? '2025' : '';
+                    return [
+                        a.headline, a.source, a.experts.join('; '), year, a.institution || '',
+                        read.has(a.id) ? 'Yes' : 'No', parsed.quotes, a.topics.join(', '),
+                        parsed.insights[0] || a.keyInsight || '', parsed.insights[1] || '',
+                        parsed.insights[2] || '', parsed.general, a.url
+                    ];
+                });
+
+                const escape = (v) => {
+                    if (!v) return '';
+                    const s = String(v);
+                    return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+                };
+
+                const csv = [headers.map(escape).join(','), ...rows.map(r => r.map(escape).join(','))].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `research-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+            };
+
+            const ArticleCard = ({ article, view }) => {
+                const cardClasses = `${view === 'list' ? 'article-list-item' : view === 'grid' ? 'article-grid-item' : 'timeline-card'} ${read.has(article.id) ? 'read' : ''}`;
+
+                return (
+                    <div className={view === 'timeline' ? 'timeline-item' : ''}>
+                        {view === 'timeline' && (
+                            <>
+                                <div className="timeline-dot"></div>
+                                <div className="timeline-date">{article.date}</div>
+                            </>
+                        )}
+                        <div className={cardClasses}>
+                            <div className={view === 'list' ? 'list-item-header' : 'grid-item-header'}>
+                                <div className={view === 'list' ? 'list-item-meta' : 'article-meta'}>
+                                    <span className="meta-tag">{article.source}</span>
+                                    {article.institution && (
+                                        <span className="meta-tag institution">{article.institution}</span>
+                                    )}
+                                    {view !== 'timeline' && <span className="meta-tag">{article.date}</span>}
+                                </div>
+                                <div className={view === 'list' ? 'list-item-actions' : 'article-actions'}>
+                                    <div
+                                        className={`action-icon ${read.has(article.id) ? 'active' : ''}`}
+                                        onClick={(e) => toggleRead(article.id, e)}
+                                        title="Mark as read"
+                                    >
+                                        ✓
+                                    </div>
+                                    <div
+                                        className={`action-icon ${bookmarked.has(article.id) ? 'active' : ''}`}
+                                        onClick={(e) => toggleBookmark(article.id, e)}
+                                        title="Bookmark"
+                                    >
+                                        {bookmarked.has(article.id) ? '★' : '☆'}
+                                    </div>
+                                    <div
+                                        className="action-icon"
+                                        onClick={(e) => toggleNotes(article.id, e)}
+                                        title="Notes"
+                                    >
+                                        📝
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h2 className={view === 'list' ? 'list-item-title' : 'grid-item-title'}>
+                                <a href={article.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                                    {article.headline}
+                                </a>
+                            </h2>
+
+                            <p className={view === 'list' ? 'list-item-summary' : 'grid-item-summary'}>
+                                {article.summary}
+                            </p>
+
+                            {view !== 'list' && article.keyInsight && (
+                                <div className="insight-badge">
+                                    ⚡ {article.keyInsight}
+                                </div>
+                            )}
+
+                            {expandedNotes[article.id] && (
+                                <div className="notes-section" onClick={(e) => e.stopPropagation()}>
+                                    <textarea
+                                        className="notes-input"
+                                        placeholder="Add quotes, insights, connections..."
+                                        value={notes[article.id] || ''}
+                                        onChange={(e) => setNotes({...notes, [article.id]: e.target.value})}
+                                    />
+                                    <div className="notes-hint">
+                                        Tip: Use quotes ("..."), bullets (-), or &gt; for auto-parsing on export
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className={view === 'list' ? 'list-item-footer' : 'grid-item-footer'}>
+                                <div className="tags">
+                                    {article.topics.map(t => (
+                                        <span key={t} className="tag">{t}</span>
+                                    ))}
+                                </div>
+                                <span className="read-time">{article.readTime}</span>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <>
+                    <div className="header">
+                        <div className="header-content">
+                            <div className="logo">
+                                <div className="logo-mark"></div>
+                                <span><a href="index.html">AI-Augmented Design</a> / Research</span>
+                            </div>
+                            <div className="search-container">
+                                <input
+                                    type="text"
+                                    className="search-input"
+                                    placeholder="Search articles, notes..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <div style={{display: 'flex', alignItems: 'center'}}>
+                                <div className="view-controls">
+                                    <button
+                                        className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                                        onClick={() => setViewMode('list')}
+                                    >
+                                        List
+                                    </button>
+                                    <button
+                                        className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                                        onClick={() => setViewMode('grid')}
+                                    >
+                                        Grid
+                                    </button>
+                                    <button
+                                        className={`view-btn ${viewMode === 'timeline' ? 'active' : ''}`}
+                                        onClick={() => setViewMode('timeline')}
+                                    >
+                                        Timeline
+                                    </button>
+                                </div>
+                                <button className="export-btn" onClick={exportToCSV}>
+                                    Export CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="sidebar">
+                        <div className="sidebar-section">
+                            <div className="section-title">Category</div>
+                            {categories.map(cat => {
+                                const count = cat === 'All' ? articles.length : articles.filter(a => a.category === cat).length;
+                                return (
+                                    <div
+                                        key={cat}
+                                        className={`filter-item ${selectedCategory === cat ? 'active' : ''}`}
+                                        onClick={() => setSelectedCategory(cat)}
+                                    >
+                                        <span>{cat}</span>
+                                        <span className="filter-count">{count}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <div className="sidebar-section">
+                            <div className="section-title">Progress</div>
+                            <div className="stat-item">
+                                <div className="stat-value">{read.size}</div>
+                                <div className="stat-label">Read</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-value">{bookmarked.size}</div>
+                                <div className="stat-label">Saved</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-value">{Object.keys(notes).length}</div>
+                                <div className="stat-label">Noted</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="main">
+                        <div className="content-wrapper">
+                            {filteredArticles.length > 0 ? (
+                                viewMode === 'timeline' ? (
+                                    <div className="timeline-view">
+                                        <div className="timeline-line"></div>
+                                        {filteredArticles.map(article => (
+                                            <ArticleCard key={article.id} article={article} view="timeline" />
+                                        ))}
+                                    </div>
+                                ) : viewMode === 'grid' ? (
+                                    <div className="grid-view">
+                                        {filteredArticles.map(article => (
+                                            <ArticleCard key={article.id} article={article} view="grid" />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="list-view">
+                                        {filteredArticles.map(article => (
+                                            <ArticleCard key={article.id} article={article} view="list" />
+                                        ))}
+                                    </div>
+                                )
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-icon">∅</div>
+                                    <div className="empty-text">No articles found</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </>
+            );
+        };
+
+        ReactDOM.render(<ResearchArchive />, document.getElementById('root'));
+    </script>
+</body>
+</html>
